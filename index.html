@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Для Саши ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@700;800;900&display=swap"
+      rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(
+        180deg,
+        #26365f 0%,
+        #687fac 40%,
+        #c2d9ef 75%,
+        #edf7ff 100%
+    );
+    font-family: 'Nunito', sans-serif;
+    user-select: none;
+}
+
+canvas {
+    display: block;
+}
+
+#sky {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#moon {
+    position: absolute;
+    top: 9%;
+    right: 13%;
+    width: clamp(60px, 9vw, 125px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff4cf;
+    box-shadow:
+        0 0 35px #fff5cc99,
+        0 0 100px #ffefba66;
+}
+
+.star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .2; }
+    to { opacity: 1; }
+}
+
+#scene {
+    position: fixed;
+    inset: 0;
+}
+
+#title {
+    position: fixed;
+    z-index: 5;
+    top: 5%;
+    left: 50%;
+    width: 96%;
+    transform: translate(-50%, -70px) scale(.5);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 1.2s cubic-bezier(.19,1.5,.45,1),
+        opacity .7s;
+}
+
+#title.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+#title h1 {
+    margin: 0;
+    color: #fff8ed;
+    font-family: 'Marck Script', cursive;
+    font-weight: normal;
+    font-size: clamp(32px, 6.2vw, 85px);
+    line-height: 1.08;
+    text-shadow:
+        0 3px 0 #d77799,
+        0 5px 12px #54366588,
+        0 0 25px #ffb9d7;
+}
+
+#title .heart {
+    font-size: 28px;
+    margin-top: 8px;
+    animation: heartbeat 1.2s infinite;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+}
+
+#controls {
+    position: fixed;
+    z-index: 10;
+    bottom: max(6%, 32px);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 100%;
+    pointer-events: none;
+}
+
+#button {
+    position: relative;
+    border: 3px solid #ffb8ca;
+    border-radius: 25px;
+    padding: 17px 38px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: clamp(20px, 3vw, 28px);
+    color: white;
+    cursor: pointer;
+    pointer-events: auto;
+
+    background: linear-gradient(
+        180deg,
+        #ff9ab5,
+        #ff547f 50%,
+        #ee3867
+    );
+
+    box-shadow:
+        inset 0 4px 3px #ffffff55,
+        inset 0 -4px 5px #ad184244,
+        0 10px 0 #b92850,
+        0 14px 0 #8e2949,
+        0 24px 30px #25324f55;
+
+    text-shadow: 0 2px 3px #990d4266;
+
+    transition:
+        transform .12s,
+        box-shadow .12s,
+        filter .2s;
+}
+
+#button:hover {
+    filter: brightness(1.1);
+    transform: translateY(-3px);
+}
+
+#button:active,
+#button.pressed {
+    transform: translateY(10px);
+
+    box-shadow:
+        inset 0 4px 7px #a31e4c77,
+        0 2px 0 #b92850,
+        0 4px 0 #8e2949,
+        0 8px 12px #25324f55;
+}
+
+#button:disabled {
+    cursor: default;
+}
+
+#hint {
+    margin-top: 24px;
+    font-size: 14px;
+    color: #52678a;
+    font-weight: 800;
+    transition: opacity .5s;
+}
+
+#confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    will-change: transform, opacity;
+}
+
+#loading {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #344b78;
+    color: white;
+    z-index: 100;
+    font-size: 22px;
+    text-align: center;
+    padding: 20px;
+    transition: opacity .6s;
+}
+
+@media (max-width: 600px) {
+    #title {
+        top: 8%;
+    }
+
+    #button {
+        padding: 15px 30px;
+    }
+
+    #controls {
+        bottom: 8%;
+    }
+}
+
+@media (max-height: 500px) {
+    #controls {
+        bottom: 20px;
+    }
+
+    #button {
+        padding: 8px 24px;
+        font-size: 18px;
+    }
+
+    #hint {
+        display: none;
+    }
+
+    #title {
+        top: 3%;
+    }
+
+    #title h1 {
+        font-size: 31px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="sky">
+    <div id="moon"></div>
+</div>
+
+<div id="scene"></div>
+
+<div id="title">
+    <h1>С днем Рождения Саша</h1>
+    <div class="heart">💗</div>
+</div>
+
+<div id="confetti"></div>
+
+<div id="controls">
+    <button id="button">Жмякай сюда</button>
+    <div id="hint">У котика есть для тебя сюрприз...</div>
+</div>
+
+<div id="loading">
+    🐱 Котик готовит сюрприз...
+</div>
+
+<script>
+const loading = document.getElementById("loading");
+
+if (!window.THREE) {
+    loading.textContent =
+        "Не удалось загрузить 3D-графику. Проверь интернет и обнови страницу.";
+    throw new Error("Three.js not loaded");
+}
+
+// ==========================================
+// ЗВЁЗДНОЕ НЕБО
+// ==========================================
+
+for (let i = 0; i < 100; i++) {
+    const star = document.createElement("div");
+
+    star.className = "star";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 53 + "%";
+
+    const size = 1 + Math.random() * 2.5;
+
+    star.style.width = size + "px";
+    star.style.height = size + "px";
+    star.style.animationDelay = Math.random() * -5 + "s";
+
+    document.getElementById("sky").appendChild(star);
+}
+
+// ==========================================
+// СОЗДАНИЕ 3D-СЦЕНЫ
+// ==========================================
+
+const scene = new THREE.Scene();
+
+scene.fog = new THREE.FogExp2(0xb8cde8, 0.038);
+
+const camera = new THREE.PerspectiveCamera(
+    40,
+    innerWidth / innerHeight,
+    0.1,
+    100
+);
+
+camera.position.set(0, 2.05, 10);
+camera.lookAt(0, 2.05, 0);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+document.getElementById("scene")
+    .appendChild(renderer.domElement);
+
+function resize() {
+    const aspect = innerWidth / innerHeight;
+
+    const visibleHeight = Math.max(7.15, 6.1 / aspect);
+
+    camera.aspect = aspect;
+
+    camera.fov = THREE.MathUtils.radToDeg(
+        2 * Math.atan(visibleHeight / 20)
+    );
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth, innerHeight);
+}
+
+resize();
+
+window.addEventListener("resize", resize);
+
+// ==========================================
+// ОСВЕЩЕНИЕ
+// ==========================================
+
+const ambient = new THREE.HemisphereLight(
+    0xfff6ff,
+    0xb1c1e4,
+    2
+);
+
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xffedcd, 2.1);
+
+sun.position.set(4, 8, 6);
+
+scene.add(sun);
+
+const backLight = new THREE.DirectionalLight(
+    0xa7d9ff,
+    1.7
+);
+
+backLight.position.set(-5, 6, -5);
+
+scene.add(backLight);
+
+const giftLight = new THREE.PointLight(
+    0xffb6d8,
+    0,
+    8
+);
+
+giftLight.position.set(0, 3, 3);
+
+scene.add(giftLight);
+
+// ==========================================
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+// ==========================================
+
+const sphereGeometry = new THREE.SphereGeometry(
+    1, 28, 20
+);
+
+const materials = new Map();
+
+function material(color) {
+    if (!materials.has(color)) {
+        materials.set(
+            color,
+            new THREE.MeshStandardMaterial({
+                color: color,
+                roughness: .78
+            })
+        );
+    }
+
+    return materials.get(color);
+}
+
+function sphere(
+    parent,
+    x, y, z,
+    sx, sy, sz,
+    color
+) {
+    const mesh = new THREE.Mesh(
+        sphereGeometry,
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function cone(parent, x, y, z, radius, height, color) {
+    const mesh = new THREE.Mesh(
+        new THREE.ConeGeometry(radius, height, 24),
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function cylinder(
+    parent,
+    x, y, z,
+    top, bottom, height,
+    color
+) {
+    const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            top, bottom, height, 24
+        ),
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+function tube(parent, points, radius, color) {
+    const path = new THREE.CatmullRomCurve3(
+        points.map(p => new THREE.Vector3(...p))
+    );
+
+    const geometry = new THREE.TubeGeometry(
+        path, 32, radius, 10, false
+    );
+
+    const mesh = new THREE.Mesh(
+        geometry,
+        material(color)
+    );
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+// ==========================================
+// ЗАСНЕЖЕННАЯ ЗЕМЛЯ
+// ==========================================
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    material(0xe6f2ff)
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -.04;
+
+scene.add(ground);
+
+// Сугробы
+for (let i = 0; i < 42; i++) {
+    const x = (Math.random() - .5) * 40;
+    const z = -3 - Math.random() * 20;
+
+    sphere(
+        scene,
+        x, -.15, z,
+        1 + Math.random() * 2.8,
+        .3 + Math.random() * .65,
+        1 + Math.random() * 2,
+        0xe9f5ff
+    );
+}
+
+// ==========================================
+// ЗИМНИЙ ЛЕС
+// ==========================================
+
+function createTree(x, z, size) {
+    const tree = new THREE.Group();
+
+    tree.position.set(x, 0, z);
+
+    scene.add(tree);
+
+    cylinder(
+        tree,
+        0, .55, 0,
+        .18, .23, 1.1,
+        0x73564d
+    );
+
+    const greenColors = [
+        0x2d665f,
+        0x39796d,
+        0x478c7d
+    ];
+
+    for (let i = 0; i < 3; i++) {
+        const radius = 1.27 - i * .24;
+        const y = 1.25 + i * .86;
+
+        cone(
+            tree,
+            0, y, 0,
+            radius,
+            2.15,
+            greenColors[i]
+        );
+
+        cone(
+            tree,
+            0, y + .22, 0,
+            radius * .95,
+            1.88,
+            0xf0f8ff
+        );
+    }
+
+    // Светящиеся огоньки на ёлочках
+    if (z > -8) {
+        const lightColors = [
+            0xffd783,
+            0xff9cad,
+            0xb3ecff
+        ];
+
+        for (let i = 0; i < 10; i++) {
+            const angle = i * 2.4;
+            const y = .8 + i * .27;
+
+            const r = 1.13 - i * .066;
+
+            const light = sphere(
+                tree,
+                Math.sin(angle) * r,
+                y,
+                Math.cos(angle) * r,
+                .05, .05, .05,
+                lightColors[i % 3]
+            );
+
+            light.material = new THREE.MeshBasicMaterial({
+                color: lightColors[i % 3]
+            });
+        }
+    }
+
+    tree.scale.setScalar(size);
+}
+
+for (let i = 0; i < 42; i++) {
+    createTree(
+        (Math.random() - .5) * 44,
+        -7 - Math.random() * 24,
+        .8 + Math.random() * 1.4
+    );
+}
+
+createTree(-4.3, -2.5, 1.25);
+createTree(4.2, -2.8, 1.38);
+createTree(-3.1, -5, .9);
+createTree(3.1, -5.5, 1);
+createTree(-6.4, -.5, 1.65);
+createTree(6.7, -1, 1.6);
+
+// ==========================================
+// ПАДАЮЩИЙ СНЕГ
+// ==========================================
+
+function snowTexture() {
+    const canvas = document.createElement("canvas");
+
+    canvas.width = canvas.height = 64;
+
+    const ctx = canvas.getContext("2d");
+
+    const gradient = ctx.createRadialGradient(
+        32, 32, 0,
+        32, 32, 32
+    );
+
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(.55, "rgba(255,255,255,.85)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+
+    return new THREE.CanvasTexture(canvas);
+}
+
+const snowCount = 1700;
+
+const snowGeometry = new THREE.BufferGeometry();
+
+const positions = new Float32Array(snowCount * 3);
+const speeds = [];
+
+for (let i = 0; i < snowCount; i++) {
+    positions[i * 3] = (Math.random() - .5) * 32;
+    positions[i * 3 + 1] = Math.random() * 16;
+    positions[i * 3 + 2] = Math.random() * 24 - 18;
+
+    speeds.push(.35 + Math.random() * .85);
+}
+
+snowGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions, 3)
+);
+
+const snow = new THREE.Points(
+    snowGeometry,
+    new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: .085,
+        map: snowTexture(),
+        transparent: true,
+        opacity: .92,
+        depthWrite: false
+    })
+);
+
+scene.add(snow);
+
+// ==========================================
+// МИЛЫЙ 3D-КОТИК
+// ==========================================
+
+const cat = new THREE.Group();
+
+scene.add(cat);
+
+const orange = 0xf5a34f;
+const lightOrange = 0xffbd70;
+const darkOrange = 0xd47735;
+const cream = 0xffefd5;
+const pink = 0xff9ca7;
+const eyeColor = 0x302433;
+const scarfColor = 0xd93958;
+
+// Мягкая тень
+const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 48),
+    new THREE.MeshBasicMaterial({
+        color: 0x7896bc,
+        transparent: true,
+        opacity: .27,
+        depthWrite: false
+    })
+);
+
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = .012;
+shadow.scale.set(1.1, .6, 1);
+
+scene.add(shadow);
+
+// Тело
+const body = sphere(
+    cat,
+    0, 1.14, 0,
+    .82, 1.03, .68,
+    orange
+);
+
+// Пушистый животик
+sphere(
+    cat,
+    0, 1.04, .42,
+    .62, .78, .34,
+    cream
+);
+
+// Нижние лапки
+for (const side of [-1, 1]) {
+    sphere(
+        cat,
+        side * .43, .28, .08,
+        .39, .35, .52,
+        orange
+    );
+
+    sphere(
+        cat,
+        side * .43, .24, .31,
+        .37, .26, .4,
+        cream
+    );
+
+    for (let i = -1; i <= 1; i++) {
+        sphere(
+            cat,
+            side * .43 + i * .13,
+            .22,
+            .665,
+            .065, .08, .04,
+            0xf4d7bd
+        );
+    }
+}
+
+// ==========================================
+// ХВОСТИК
+// ==========================================
+
+const tail = new THREE.Group();
+
+tail.position.set(.47, .67, -.3);
+
+cat.add(tail);
+
+tube(
+    tail,
+    [
+        [0, 0, 0],
+        [.55, -.12, -.1],
+        [1.0, .03, -.2],
+        [1.25, .45, -.25],
+        [1.19, .88, -.23],
+        [.97, 1.04, -.2]
+    ],
+    .17,
+    orange
+);
+
+sphere(
+    tail,
+    .97, 1.04, -.2,
+    .19, .19, .19,
+    cream
+);
+
+// ==========================================
+// ГОЛОВА
+// ==========================================
+
+const head = new THREE.Group();
+
+head.position.set(0, 2.66, 0);
+
+cat.add(head);
+
+sphere(
+    head,
+    0, 0, 0,
+    1.09, .94, .88,
+    lightOrange
+);
+
+// Ушки
+for (const side of [-1, 1]) {
+    const ear = cone(
+        head,
+        side * .71, .74, 0,
+        .41, .93,
+        orange
+    );
+
+    ear.scale.z = .68;
+    ear.rotation.z = -side * .25;
+
+    const innerEar = cone(
+        head,
+        side * .72, .74, .15,
+        .25, .62,
+        pink
+    );
+
+    innerEar.scale.z = .45;
+    innerEar.rotation.z = -side * .25;
+}
+
+// Полосочки на лбу
+for (let i = -1; i <= 1; i++) {
+    const stripe = sphere(
+        head,
+        i * .22,
+        .66,
+        .565,
+        .073,
+        i === 0 ? .235 : .19,
+        .07,
+        darkOrange
+    );
+
+    stripe.rotation.x = -.72;
+    stripe.rotation.z = i * .17;
+}
+
+// Щёчки
+for (const side of [-1, 1]) {
+    sphere(
+        head,
+        side * .61, -.15, .675,
+        .29, .18, .105,
+        0xffb397
+    );
+
+    sphere(
+        head,
+        side * .2, -.22, .78,
+        .33, .235, .19,
+        cream
+    );
+
+    // Полоски по бокам
+    for (let i = 0; i < 2; i++) {
+        const stripe = sphere(
+            head,
+            side * .95,
+            .05 - i * .18,
+            .36,
+            .145, .045, .06,
+            darkOrange
+        );
+
+        stripe.rotation.z = side * .2;
+    }
+}
+
+// Большие блестящие глаза
+const eyes = [];
+
+for (const side of [-1, 1]) {
+    const eyeGroup = new THREE.Group();
+
+    eyeGroup.position.set(side * .39, .12, .8);
+
+    head.add(eyeGroup);
+
+    sphere(
+        eyeGroup,
+        0, 0, 0,
+        .192, .244, .112,
+        eyeColor
+    );
+
+    sphere(
+        eyeGroup,
+        -.046, .078, .093,
+        .063, .072, .035,
+        0xffffff
+    );
+
+    sphere(
+        eyeGroup,
+        .063, -.065, .10,
+        .027, .029, .018,
+        0xffffff
+    );
+
+    eyes.push(eyeGroup);
+}
+
+// Розовый носик
+sphere(
+    head,
+    0, -.115, .977,
+    .108, .072, .065,
+    0xf58794
+);
+
+// Улыбка
+for (const side of [-1, 1]) {
+    tube(
+        head,
+        [
+            [0, -.17, .956],
+            [side * .045, -.25, .969],
+            [side * .13, -.267, .961],
+            [side * .19, -.218, .95]
+        ],
+        .015,
+        0x76473c
+    );
+}
+
+// Усики
+for (const side of [-1, 1]) {
+    for (let i = -1; i <= 1; i++) {
+        tube(
+            head,
+            [
+                [side * .46, -.215 + i * .075, .87],
+                [side * .91, -.24 + i * .13, .87],
+                [side * 1.27, -.25 + i * .2, .74]
+            ],
+            .009,
+            0x70534a
+        );
+    }
+}
+
+// ==========================================
+// ТЁПЛЫЙ ШАРФИК
+// ==========================================
+
+const scarf = new THREE.Mesh(
+    new THREE.TorusGeometry(.695, .17, 20, 64),
+    material(scarfColor)
+);
+
+scarf.position.set(0, 1.88, .03);
+scarf.rotation.x = Math.PI / 2;
+
+cat.add(scarf);
+
+const scarfEnd = sphere(
+    cat,
+    -.365, 1.48, .71,
+    .17, .48, .105,
+    scarfColor
+);
+
+scarfEnd.rotation.z = -.23;
+
+for (let i = 0; i < 2; i++) {
+    const stripe = sphere(
+        cat,
+        -.435 + i * .025,
+        1.17 + i * .12,
+        .799,
+        .16, .033, .025,
+        0xffe8cb
+    );
+
+    stripe.rotation.z = -.23;
+}
+
+// ==========================================
+// ПЕРЕДНИЕ ЛАПКИ
+// ==========================================
+
+const arms = [];
+
+for (const side of [-1, 1]) {
+    const arm = new THREE.Group();
+
+    arm.position.set(side * .62, 1.58, .25);
+
+    cat.add(arm);
+
+    sphere(
+        arm,
+        0, -.34, 0,
+        .225, .52, .245,
+        orange
+    );
+
+    sphere(
+        arm,
+        0, -.73, 0,
+        .25, .255, .265,
+        cream
+    );
+
+    arms.push({
+        group: arm,
+        side: side
+    });
+}
+
+// ==========================================
+// БУКЕТ ЦВЕТОВ
+// ==========================================
+
+const bouquet = new THREE.Group();
+
+cat.add(bouquet);
+
+const flowerColors = [
+    0xff5277,
+    0xff8cb3,
+    0xffda65,
+    0xd499ff,
+    0xff718e,
+    0xffedac,
+    0xf85586
+];
+
+const flowerPositions = [
+    [-.33, .83, .04],
+    [0, 1.05, -.03],
+    [.31, .82, .02],
+    [-.15, .68, .18],
+    [.2, .67, .18],
+    [-.32, 1.1, -.12],
+    [.25, 1.08, -.1]
+];
+
+flowerPositions.forEach((p, index) => {
+    const [x, y, z] = p;
+
+    // Стебель
+    tube(
+        bouquet,
+        [
+            [0, -.25, 0],
+            [x * .4, .35, z * .4],
+            [x, y, z]
+        ],
+        .023,
+        0x4e9b54
+    );
+
+    const flower = new THREE.Group();
+
+    flower.position.set(x, y, z);
+
+    bouquet.add(flower);
+
+    // Лепестки
+    for (let i = 0; i < 7; i++) {
+        const angle = i * Math.PI * 2 / 7;
+
+        const petal = sphere(
+            flower,
+            Math.cos(angle) * .125,
+            Math.sin(angle) * .125,
+            0,
+            .12, .082, .085,
+            flowerColors[index]
+        );
+
+        petal.rotation.z = angle;
+    }
+
+    sphere(
+        flower,
+        0, 0, .07,
+        .09, .09, .075,
+        0xffcd47
+    );
+});
+
+// Листья
+for (const side of [-1, 1]) {
+    const leaf = sphere(
+        bouquet,
+        side * .22,
+        .43, 0,
+        .105, .26, .063,
+        0x5db96c
+    );
+
+    leaf.rotation.z = -side * .65;
+}
+
+// Упаковка букета
+const wrapper = cylinder(
+    bouquet,
+    0, .16, .02,
+    .32, .095, .67,
+    0xf3c4a0
+);
+
+wrapper.scale.z = .66;
+
+// Ленточка
+for (const side of [-1, 1]) {
+    const ribbon = sphere(
+        bouquet,
+        side * .13, .08, .19,
+        .16, .09, .065,
+        0xf14b79
+    );
+
+    ribbon.rotation.z = side * .38;
+}
+
+sphere(
+    bouquet,
+    0, .08, .215,
+    .073, .073, .06,
+    0xff8cac
+);
+
+bouquet.scale.setScalar(.001);
+bouquet.visible = false;
+
+// ==========================================
+// ЗОЛОТИСТЫЙ КРУАССАН
+// ==========================================
+
+const croissant = new THREE.Group();
+
+cat.add(croissant);
+
+function makeCroissant() {
+    const vertices = [];
+    const indices = [];
+    const colors = [];
+
+    const steps = 100;
+    const rings = 24;
+
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+
+        const angle = -1.85 + t * 3.7;
+
+        const thickness =
+            .045 +
+            Math.pow(Math.sin(Math.PI * t), .78) *
+            .245;
+
+        const fold =
+            1 + .075 * Math.cos(t * Math.PI * 14);
+
+        const radius = thickness * fold;
+
+        for (let j = 0; j <= rings; j++) {
+            const a = j / rings * Math.PI * 2;
+
+            const radial =
+                .475 + Math.cos(a) * radius;
+
+            const x = Math.sin(angle) * radial;
+            const y = Math.cos(angle) * radial * .79;
+            const z = Math.sin(a) * radius * .88;
+
+            vertices.push(x, y, z);
+
+            const color = new THREE.Color(0xe99838);
+
+            const brightness =
+                .89 +
+                .14 * Math.cos(t * Math.PI * 14) +
+                .06 * Math.sin(a);
+
+            color.multiplyScalar(brightness);
+
+            colors.push(color.r, color.g, color.b);
+
+            if (i < steps && j < rings) {
+                const k = i * (rings + 1) + j;
+
+                indices.push(
+                    k, k + 1, k + rings + 1,
+                    k + 1, k + rings + 2, k + rings + 1
+                );
+            }
+        }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(vertices, 3)
+    );
+
+    geometry.setAttribute(
+        "color",
+        new THREE.Float32BufferAttribute(colors, 3)
+    );
+
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    const pastry = new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            roughness: .63,
+            side: THREE.DoubleSide
+        })
+    );
+
+    pastry.position.y = .2;
+
+    croissant.add(pastry);
+
+    // Подрумяненные кончики
+    for (const side of [-1, 1]) {
+        sphere(
+            croissant,
+            side * .455,
+            .096,
+            0,
+            .056, .055, .05,
+            0xcb742b
+        );
+    }
+}
+
+makeCroissant();
+
+croissant.scale.setScalar(.001);
+croissant.visible = false;
+
+// ==========================================
+// КОНФЕТТИ И СЕРДЕЧКИ
+// ==========================================
+
+const confettiContainer =
+    document.getElementById("confetti");
+
+function launchConfetti() {
+    const colors = [
+        "#ff6487",
+        "#ffd768",
+        "#91d9ff",
+        "#b9ffbd",
+        "#dd9aff",
+        "#ffffff"
+    ];
+
+    for (let i = 0; i < 115; i++) {
+        const particle = document.createElement("div");
+
+        particle.className = "particle";
+
+        const heart = Math.random() < .22;
+
+        if (heart) {
+            particle.textContent =
+                ["💗", "💕", "❤️", "✨"][
+                    Math.floor(Math.random() * 4)
+                ];
+
+            particle.style.fontSize =
+                13 + Math.random() * 22 + "px";
+        } else {
+            particle.style.width =
+                5 + Math.random() * 9 + "px";
+
+            particle.style.height =
+                5 + Math.random() * 12 + "px";
+
+            particle.style.background =
+                colors[Math.floor(
+                    Math.random() * colors.length
+                )];
+
+            particle.style.borderRadius = "3px";
+        }
+
+        particle.style.left = "50%";
+        particle.style.top = "49%";
+
+        confettiContainer.appendChild(particle);
+
+        const x = (Math.random() - .5) * innerWidth * 1.15;
+
+        const y = -(100 + Math.random() * innerHeight * .5);
+
+        const rotation = Math.random() * 1000 - 500;
+
+        const animation = particle.animate(
+            [
+                {
+                    transform: "translate(0,0) scale(.2)",
+                    opacity: 0
+                },
+                {
+                    transform:
+                        `translate(${x * .65}px, ${y}px)
+                         rotate(${rotation * .5}deg)
+                         scale(1)`,
+                    opacity: 1,
+                    offset: .4
+                },
+                {
+                    transform:
+                        `translate(${x}px, ${innerHeight * .65}px)
+                         rotate(${rotation}deg)
+                         scale(.8)`,
+                    opacity: 0
+                }
+            ],
+            {
+                duration: 2200 + Math.random() * 2300,
+                delay: Math.random() * 350,
+                easing: "ease-out",
+                fill: "both"
+            }
+        );
+
+        animation.onfinish = () => particle.remove();
+    }
+}
+
+function floatingHeart() {
+    const heart = document.createElement("div");
+
+    heart.className = "particle";
+
+    heart.textContent = Math.random() > .5 ? "💗" : "✨";
+
+    heart.style.left = 25 + Math.random() * 50 + "%";
+    heart.style.top = "49%";
+    heart.style.fontSize = 16 + Math.random() * 17 + "px";
+
+    confettiContainer.appendChild(heart);
+
+    const drift = Math.random() * 130 - 65;
+
+    const animation = heart.animate(
+        [
+            {
+                opacity: 0,
+                transform: "translateY(0) scale(.3)"
+            },
+            {
+                opacity: 1,
+                transform: "translateY(-45px) scale(1)",
+                offset: .3
+            },
+            {
+                opacity: 0,
+                transform:
+                    `translate(${drift}px, -220px)
+                     scale(.65)`
+            }
+        ],
+        {
+            duration: 2800,
+            easing: "ease-out"
+        }
+    );
+
+    animation.onfinish = () => heart.remove();
+}
+
+// ==========================================
+// МУЗЫКАЛЬНЫЙ СЮРПРИЗ
+// ==========================================
+
+let audioContext;
+
+function playNote(freq, start, duration, volume = .075) {
+    if (!audioContext) return;
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    osc.type = "sine";
+    osc.frequency.value = freq;
+
+    const time = audioContext.currentTime + start;
+
+    gain.gain.setValueAtTime(.0001, time);
+
+    gain.gain.exponentialRampToValueAtTime(
+        volume,
+        time + .025
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        .0001,
+        time + duration
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start(time);
+    osc.stop(time + duration + .04);
+}
+
+function playMusic() {
+    try {
+        const AudioCtx =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioCtx) return;
+
+        if (!audioContext) {
+            audioContext = new AudioCtx();
+        }
+
+        audioContext.resume();
+
+        // Звук нажатия кнопки
+        playNote(185, 0, .12, .09);
+        playNote(115, .04, .15, .07);
+
+        // Нежная праздничная мелодия
+        const melody = [
+            [392, .8],
+            [392, .8],
+            [440, 1.5],
+            [392, 1.5],
+            [523.25, 1.5],
+            [493.88, 2.8],
+
+            [392, .8],
+            [392, .8],
+            [440, 1.5],
+            [392, 1.5],
+            [587.33, 1.5],
+            [523.25, 2.8],
+
+            [392, .8],
+            [392, .8],
+            [783.99, 1.5],
+            [659.25, 1.5],
+            [523.25, 1.5],
+            [493.88, 1.5],
+            [440, 2.5],
+
+            [698.46, .8],
+            [698.46, .8],
+            [659.25, 1.5],
+            [523.25, 1.5],
+            [587.33, 1.5],
+            [523.25, 3]
+        ];
+
+        let time = .9;
+
+        melody.forEach(([note, length]) => {
+            playNote(note, time, length * .28 + .3);
+
+            playNote(
+                note * 2,
+                time,
+                length * .17 + .18,
+                .014
+            );
+
+            time += length * .25;
+        });
+
+    } catch (error) {
+        console.log("Звук недоступен");
+    }
+}
+
+// ==========================================
+// УПРАВЛЕНИЕ АНИМАЦИЕЙ
+// ==========================================
+
+const button = document.getElementById("button");
+
+const title = document.getElementById("title");
+
+const hint = document.getElementById("hint");
+
+const clock = new THREE.Clock();
+
+let elapsed = 0;
+let startTime = 0;
+let playing = false;
+let surprise = false;
+let announced = false;
+let nextHeart = 0;
+
+function clamp(value) {
+    return Math.max(0, Math.min(1, value));
+}
+
+function smooth(value) {
+    const t = clamp(value);
+
+    return t * t * (3 - 2 * t);
+}
+
+function easeOutBack(value) {
+    const t = clamp(value) - 1;
+
+    return 1 + 2.70158 * t * t * t
+             + 1.70158 * t * t;
+}
+
+button.addEventListener("click", () => {
+    if (playing) return;
+
+    playing = true;
+    surprise = false;
+    announced = false;
+
+    startTime = elapsed;
+
+    button.disabled = true;
+    button.classList.add("pressed");
+
+    title.classList.remove("show");
+
+    hint.style.opacity = 0;
+
+    bouquet.visible = false;
+    croissant.visible = false;
+
+    confettiContainer.replaceChildren();
+
+    playMusic();
+
+    setTimeout(() => {
+        button.classList.remove("pressed");
+    }, 240);
+});
+
+// ==========================================
+// ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ
+// ==========================================
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(clock.getDelta(), .05);
+
+    elapsed += dt;
+
+    const t = elapsed;
+    const a = elapsed - startTime;
+
+    // Снег
+    const pos = snow.geometry.attributes.position.array;
+
+    for (let i = 0; i < snowCount; i++) {
+        const index = i * 3;
+
+        pos[index + 1] -= speeds[i] * dt;
+
+        pos[index] +=
+            Math.sin(t * .65 + i) * .12 * dt;
+
+        if (pos[index + 1] < -.1) {
+            pos[index + 1] = 13 + Math.random() * 3;
+            pos[index] = (Math.random() - .5) * 32;
+        }
+    }
+
+    snow.geometry.attributes.position.needsUpdate = true;
+
+    // Дыхание котика
+    body.scale.y = 1.03 + Math.sin(t * 2.2) * .018;
+
+    head.position.y =
+        2.66 + Math.sin(t * 2.2) * .025;
+
+    head.rotation.z = Math.sin(t * .9) * .055;
+
+    head.rotation.y = Math.sin(t * .65) * .055;
+
+    tail.rotation.z = Math.sin(t * 2.1) * .13;
+    tail.rotation.y = Math.sin(t * 1.5) * .22;
+
+    // Моргание
+    const blinkTime = t % 4.1;
+
+    let blink = 1;
+
+    if (blinkTime < .17) {
+        blink = 1 - Math.sin(
+            blinkTime / .17 * Math.PI
+        ) * .95;
+    }
+
+    // Анимация сюрприза
+    let lift = surprise ? 1 : 0;
+    let giftScale = surprise ? 1 : 0;
+
+    let jump = 0;
+    let crouch = 0;
+
+    if (playing) {
+        // Котик приседает
+        crouch =
+            smooth(a / .38) *
+            (1 - smooth((a - .38) / .32));
+
+        // Прыжок
+        const jumpProgress = clamp((a - .52) / .77);
+
+        jump = Math.sin(jumpProgress * Math.PI) * .58;
+
+        // Поднятие лапок
+        lift = easeOutBack((a - .55) / .94);
+
+        // Появление подарков
+        giftScale = easeOutBack((a - 1.03) / .76);
+
+        if (a < .48) {
+            head.rotation.x = crouch * .22;
+            blink = Math.min(
+                blink,
+                1 - crouch * .94
+            );
+        } else {
+            head.rotation.x = 0;
+        }
+
+        if (a > 1.05) {
+            bouquet.visible = true;
+            croissant.visible = true;
+        }
+
+        if (a > 1.35 && !announced) {
+            announced = true;
+
+            title.classList.add("show");
+
+            launchConfetti();
+
+            nextHeart = t + .8;
+        }
+
+        if (a > 2.6) {
+            surprise = true;
+        }
+
+        if (a > 11.5) {
+            playing = false;
+
+            button.disabled = false;
+            button.textContent = "Ещё разок! ❤️";
+
+            hint.textContent = "С любовью от котика 🐾";
+            hint.style.opacity = 1;
+        }
+    } else {
+        head.rotation.x = 0;
+    }
+
+    // Движение тела
+    cat.position.y = jump;
+
+    cat.scale.y = 1 - crouch * .15;
+
+    cat.scale.x = 1 + crouch * .08;
+    cat.scale.z = 1 + crouch * .05;
+
+    shadow.scale.x = 1.1 - jump * .35;
+    shadow.material.opacity = .27 - jump * .2;
+
+    // Глаза
+    eyes.forEach(eye => {
+        eye.scale.y = blink;
+    });
+
+    // Лапки
+    arms.forEach(({group, side}) => {
+        group.rotation.z =
+            side * (.16 + lift * 1.72);
+
+        group.rotation.x =
+            -.46 - lift * .18;
+
+        group.position.y =
+            1.58 + Math.sin(t * 2.2) * .017;
+    });
+
+    // Букет и круассан
+    const giftBob = Math.sin(t * 2.2) * .035;
+
+    bouquet.position.set(
+        -1.37,
+        1.82 + giftBob,
+        .69
+    );
+
+    croissant.position.set(
+        1.4,
+        1.99 + giftBob,
+        .83
+    );
+
+    bouquet.rotation.z =
+        .27 + Math.sin(t * 1.7) * .04;
+
+    croissant.rotation.z =
+        -.18 + Math.sin(t * 1.7) * .07;
+
+    bouquet.rotation.y =
+        (1 - giftScale) * Math.PI;
+
+    croissant.rotation.y =
+        -(1 - giftScale) * Math.PI;
+
+    bouquet.scale.setScalar(
+        Math.max(.001, giftScale)
+    );
+
+    croissant.scale.setScalar(
+        Math.max(.001, giftScale)
+    );
+
+    // Волшебное освещение
+    giftLight.intensity =
+        Math.max(0, giftScale) *
+        (2.6 + Math.sin(t * 2) * .4);
+
+    // Плавающие сердечки
+    if (announced && t > nextHeart) {
+        floatingHeart();
+
+        nextHeart = t + .55 + Math.random() * .65;
+    }
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// Экран загрузки
+setTimeout(() => {
+    loading.style.opacity = 0;
+
+    setTimeout(() => {
+        loading.remove();
+    }, 650);
+}, 700);
+
+</script>
+
+</body>
+</html>
